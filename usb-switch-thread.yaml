@@ -12,6 +12,9 @@ esphome:
     - priority: 200
       then:
         - switch.turn_on: dbg_led_switch
+    - priority: 100
+      then:
+        - output.turn_on: usb_mux_enable_n
 
 esp32:
   variant: esp32c6
@@ -57,3 +60,45 @@ switch:
       number: GPIO23
       inverted: false
     restore_mode: ALWAYS_ON
+
+sensor:
+  - platform: adc
+    id: usb_device_current
+    name: "USB Device Current"
+    unit_of_measurement: "mA"
+    pin: GPIO2
+    accuracy_decimals: 3
+    update_interval: 10s
+    attenuation: 2.5db
+    sampling_mode: avg
+    samples: 255
+    filters:
+      - multiply: 1515.2
+  - platform: adc
+    id: usb_device_voltage
+    name: "USB Device Voltage"
+    unit_of_measurement: "V"
+    pin: GPIO3
+    accuracy_decimals: 3
+    update_interval: 10s
+    attenuation: 2.5db
+    sampling_mode: avg
+    samples: 255
+    filters:
+      - multiply: 4.3000
+
+output:
+  - platform: gpio
+    id: usb_mux_select
+    pin:
+      number: GPIO14
+      inverted: false 
+    comment: "USB Mux Select. High for self, low for end device"
+  - platform: gpio
+    id: usb_mux_enable_n
+    pin:
+      number: GPIO5
+      inverted: true
+    comment: "USB Mux Enable (active low)"
+    # TO DO: on successful boot and connection, enable the mux to the end device. Sequence
+    # should be disable mux, set select to end device, enable mux, all with delays in between.
